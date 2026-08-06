@@ -1,8 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Caveat, Oswald, Kanit, Inter } from "next/font/google";
 import type { TappingBeer } from "@/lib/contentful";
+
+const STAGE_WIDTH = 1920;
+const STAGE_HEIGHT = 1080;
+
+function useStageScale() {
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w > 0 && h > 0) {
+        setScale(Math.min(w / STAGE_WIDTH, h / STAGE_HEIGHT));
+      }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return scale;
+}
 
 const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-caveat" });
 const oswald = Oswald({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-oswald" });
@@ -143,6 +170,7 @@ function BeerRow({
 
 export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
   const [soldOut, setSoldOut] = useState<Record<string, boolean>>({});
+  const scale = useStageScale();
 
   const toggle = (id: string) => setSoldOut((s) => ({ ...s, [id]: !s[id] }));
 
@@ -151,14 +179,19 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
   const rightItems = beers.slice(mid);
 
   return (
-    <div
-      className={`${caveat.variable} ${oswald.variable} ${kanit.variable} ${inter.variable} relative w-full min-h-screen overflow-hidden`}
-      style={{
-        background:
-          "radial-gradient(ellipse 1500px 1000px at 50% 32%, oklch(0.29 0.018 162), oklch(0.185 0.013 160) 82%)",
-        fontFamily: "var(--font-caveat)",
-      }}
-    >
+    <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
+      <div
+        className={`${caveat.variable} ${oswald.variable} ${kanit.variable} ${inter.variable} relative overflow-hidden`}
+        style={{
+          width: STAGE_WIDTH,
+          height: STAGE_HEIGHT,
+          flexShrink: 0,
+          transform: `scale(${scale})`,
+          background:
+            "radial-gradient(ellipse 1500px 1000px at 50% 32%, oklch(0.29 0.018 162), oklch(0.185 0.013 160) 82%)",
+          fontFamily: "var(--font-caveat)",
+        }}
+      >
       <div
         className="absolute inset-0 pointer-events-none opacity-50"
         style={{
@@ -203,7 +236,7 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
       </div>
 
       <div
-        className="hidden md:block absolute left-1/2 w-px pointer-events-none"
+        className="absolute left-1/2 w-px pointer-events-none"
         style={{
           top: 190,
           bottom: 52,
@@ -213,7 +246,7 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
         }}
       />
 
-      <div className="relative grid grid-cols-1 md:grid-cols-2 gap-11 px-6 md:px-12 pt-8 pb-8">
+      <div className="relative grid grid-cols-2 gap-11 px-12 pt-8 pb-8">
         <div className="flex flex-col justify-center">
           {leftItems.map((beer, i) => (
             <div key={beer.id}>
@@ -241,6 +274,7 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
           ))}
         </div>
       </div>
+    </div>
     </div>
   );
 }
