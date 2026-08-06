@@ -25,26 +25,30 @@ function BeerIcon({ imageUrl }: { imageUrl: string | null }) {
   );
 }
 
+function BeerDivider() {
+  return (
+    <div
+      className="w-full my-[7px]"
+      style={{ borderTop: "1px dashed oklch(0.95 0.02 95 / 0.22)" }}
+    />
+  );
+}
+
 function BeerRow({
   beer,
   num,
   soldOut,
-  isLast,
   onToggle,
 }: {
   beer: TappingBeer;
   num: number;
   soldOut: boolean;
-  isLast: boolean;
   onToggle: () => void;
 }) {
   return (
     <div
       onClick={onToggle}
-      className="relative flex items-center gap-5 py-[9px] px-1.5 pb-[13px] cursor-pointer box-border"
-      style={{
-        borderBottom: isLast ? "0" : "1px solid oklch(0.95 0.02 95 / 0.16)",
-      }}
+      className="relative flex items-center gap-5 py-[9px] px-1.5 cursor-pointer box-border"
     >
       {soldOut && (
         <div
@@ -101,12 +105,12 @@ function BeerRow({
         <div className="flex flex-col items-center">
           <span
             className={`${inter.className} font-medium uppercase`}
-            style={{ fontSize: 13, color: "oklch(0.82 0.03 120 / 0.75)", letterSpacing: "2px" }}
+            style={{ fontSize: 17, color: "oklch(0.75 0.15 55)", letterSpacing: "2px" }}
           >
-            330
+            330 ml
           </span>
           <span
-            className={`${kanit.className} font-semibold leading-[1.15]`}
+            className={`${inter.className} font-semibold leading-[1.15]`}
             style={{ fontSize: 34, color: "oklch(0.98 0.015 95)", letterSpacing: "0.2px" }}
           >
             {beer.price}
@@ -118,12 +122,12 @@ function BeerRow({
         <div className="flex flex-col items-center">
           <span
             className={`${inter.className} font-medium uppercase`}
-            style={{ fontSize: 13, color: "oklch(0.82 0.03 120 / 0.75)", letterSpacing: "2px" }}
+            style={{ fontSize: 17, color: "oklch(0.75 0.15 55)", letterSpacing: "2px" }}
           >
-            500
+            1 liter
           </span>
           <span
-            className={`${kanit.className} font-semibold leading-[1.15]`}
+            className={`${inter.className} font-semibold leading-[1.15]`}
             style={{ fontSize: 34, color: "oklch(0.98 0.015 95)", letterSpacing: "0.2px" }}
           >
             {beer.priceLitre}
@@ -145,7 +149,6 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
   const mid = Math.ceil(beers.length / 2);
   const leftItems = beers.slice(0, mid);
   const rightItems = beers.slice(mid);
-  const last = beers.length;
 
   return (
     <div
@@ -171,16 +174,7 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
             "radial-gradient(ellipse 620px 260px at 22% 22%, oklch(1 0 0 / 0.045), transparent 70%), radial-gradient(ellipse 520px 300px at 78% 72%, oklch(1 0 0 / 0.035), transparent 70%), radial-gradient(ellipse 400px 180px at 55% 90%, oklch(1 0 0 / 0.03), transparent 70%)",
         }}
       />
-      <div
-        className="absolute inset-3.5 rounded-md pointer-events-none"
-        style={{ border: "2px solid oklch(0.9 0.03 95 / 0.22)" }}
-      />
-      <div
-        className="absolute inset-[22px] rounded pointer-events-none"
-        style={{ border: "1px solid oklch(0.9 0.03 95 / 0.12)" }}
-      />
-
-      <div className="relative top-11 flex flex-col items-center gap-3 pt-8">
+      <div className="relative flex flex-col items-center gap-3 pt-11">
         <div
           className="relative flex items-center justify-center py-4 px-[90px] pb-[18px] rounded-sm -rotate-[0.5deg]"
           style={{
@@ -220,28 +214,30 @@ export default function BeerBoard({ beers }: { beers: TappingBeer[] }) {
       />
 
       <div className="relative grid grid-cols-1 md:grid-cols-2 gap-11 px-6 md:px-12 pt-8 pb-8">
-        <div className="flex flex-col justify-center gap-3.5">
+        <div className="flex flex-col justify-center">
           {leftItems.map((beer, i) => (
-            <BeerRow
-              key={beer.id}
-              beer={beer}
-              num={i + 1}
-              isLast={i + 1 === last}
-              soldOut={!!soldOut[beer.id]}
-              onToggle={() => toggle(beer.id)}
-            />
+            <div key={beer.id}>
+              {i > 0 && <BeerDivider />}
+              <BeerRow
+                beer={beer}
+                num={i + 1}
+                soldOut={!!soldOut[beer.id]}
+                onToggle={() => toggle(beer.id)}
+              />
+            </div>
           ))}
         </div>
-        <div className="flex flex-col justify-center gap-3.5">
+        <div className="flex flex-col justify-center">
           {rightItems.map((beer, i) => (
-            <BeerRow
-              key={beer.id}
-              beer={beer}
-              num={mid + i + 1}
-              isLast={mid + i + 1 === last}
-              soldOut={!!soldOut[beer.id]}
-              onToggle={() => toggle(beer.id)}
-            />
+            <div key={beer.id}>
+              {i > 0 && <BeerDivider />}
+              <BeerRow
+                beer={beer}
+                num={mid + i + 1}
+                soldOut={!!soldOut[beer.id]}
+                onToggle={() => toggle(beer.id)}
+              />
+            </div>
           ))}
         </div>
       </div>
