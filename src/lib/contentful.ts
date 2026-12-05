@@ -21,7 +21,8 @@ export type TappingBeer = {
   style: string;
   abv: number;
   price: number;
-  priceLitre: number;
+  priceLitre?: number;
+  isPromotion: boolean;
   imageUrl: string | null;
 };
 
@@ -42,7 +43,8 @@ export async function getTappingByBranch(branch: string): Promise<TappingBeer[]>
       style: string;
       abv: number;
       price: number;
-      priceLitre: number;
+      priceLitre?: number;
+      isPromotion?: boolean;
       image?: { fields: { file: { url: string } } };
     };
     sys: { id: string };
@@ -55,6 +57,7 @@ export async function getTappingByBranch(branch: string): Promise<TappingBeer[]>
     abv: beer.fields.abv,
     price: beer.fields.price,
     priceLitre: beer.fields.priceLitre,
+    isPromotion: beer.fields.isPromotion ?? false,
     imageUrl: beer.fields.image ? `https:${beer.fields.image.fields.file.url}` : null,
   }));
 }

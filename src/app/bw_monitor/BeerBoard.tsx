@@ -61,6 +61,51 @@ function BeerDivider() {
   );
 }
 
+const PROMO_ORANGE = "oklch(0.82 0.155 70)";
+
+function PromoTag() {
+  return (
+    <div
+      className={`${caveat.className} flex-shrink-0 self-center font-bold leading-none whitespace-nowrap px-4 pt-1 pb-1.5 ml-2 rounded-sm`}
+      style={{
+        transform: "rotate(-5deg)",
+        fontSize: 30,
+        color: "oklch(0.22 0.035 58)",
+        background: "linear-gradient(180deg, oklch(0.82 0.155 70), oklch(0.73 0.165 58))",
+        boxShadow: "0 8px 18px -10px oklch(0 0 0 / 0.8)",
+      }}
+    >
+      Promotion!
+    </div>
+  );
+}
+
+function PriceColumn({ label, price, promo }: { label: string; price: number; promo: boolean }) {
+  return (
+    <div className="flex flex-col items-center">
+      <span
+        className={`${inter.className} font-medium uppercase`}
+        style={{ fontSize: 17, color: "oklch(0.75 0.15 55)", letterSpacing: "2px" }}
+      >
+        {label}
+      </span>
+      <span
+        className={`${inter.className} font-semibold leading-[1.15]`}
+        style={{
+          fontSize: promo ? 42 : 34,
+          color: promo ? PROMO_ORANGE : "oklch(0.98 0.015 95)",
+          letterSpacing: "0.2px",
+        }}
+      >
+        {price}
+        <span className="font-medium ml-[3px]" style={{ fontSize: promo ? 30 : 25 }}>
+          ฿
+        </span>
+      </span>
+    </div>
+  );
+}
+
 function BeerRow({
   beer,
   num,
@@ -108,6 +153,7 @@ function BeerRow({
           >
             {beer.name}
           </span>
+          {beer.isPromotion && <PromoTag />}
         </div>
         <div className="flex items-center gap-3 mt-0.5 pl-[34px]">
           <span
@@ -128,41 +174,11 @@ function BeerRow({
           </span>
         </div>
       </div>
-      <div className="flex gap-6 flex-shrink-0 items-end ml-4">
-        <div className="flex flex-col items-center">
-          <span
-            className={`${inter.className} font-medium uppercase`}
-            style={{ fontSize: 17, color: "oklch(0.75 0.15 55)", letterSpacing: "2px" }}
-          >
-            330 ml
-          </span>
-          <span
-            className={`${inter.className} font-semibold leading-[1.15]`}
-            style={{ fontSize: 34, color: "oklch(0.98 0.015 95)", letterSpacing: "0.2px" }}
-          >
-            {beer.price}
-            <span className="font-medium ml-[3px]" style={{ fontSize: 25 }}>
-              ฿
-            </span>
-          </span>
-        </div>
-        <div className="flex flex-col items-center">
-          <span
-            className={`${inter.className} font-medium uppercase`}
-            style={{ fontSize: 17, color: "oklch(0.75 0.15 55)", letterSpacing: "2px" }}
-          >
-            1 liter
-          </span>
-          <span
-            className={`${inter.className} font-semibold leading-[1.15]`}
-            style={{ fontSize: 34, color: "oklch(0.98 0.015 95)", letterSpacing: "0.2px" }}
-          >
-            {beer.priceLitre}
-            <span className="font-medium ml-[3px]" style={{ fontSize: 25 }}>
-              ฿
-            </span>
-          </span>
-        </div>
+      <div className="flex gap-6 flex-shrink-0 items-end justify-center min-w-[200px] ml-4">
+        <PriceColumn label="330 ml" price={beer.price} promo={beer.isPromotion} />
+        {beer.priceLitre != null && (
+          <PriceColumn label="1 liter" price={beer.priceLitre} promo={beer.isPromotion} />
+        )}
       </div>
     </div>
   );
